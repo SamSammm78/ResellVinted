@@ -13,18 +13,30 @@
 <!-- Sidebar -->
 <div class="sidebar">
   <h4 class="text-center">ResellApp</h4>
-  <a href="dashboard.html">Dashboard</a>
-  <a href="addproduct.html">Ajouter produit</a>
-  <a href="index.html">Inventaire</a>
+  <a href="index.html">Dashboard</a>
+  <a href="inventory.html">Inventaire</a>
   <a href="sale.html">Ventes</a>
+  <a href="calculator.html">Calculatrice</a>
 </div>
 
-
+<div class="content">
 <div class="content container mt-5">
-  <div class="card-body">
-    <h3 class="mb-4">Ventes</h3>
 
-    <form id="formVente">
+<!-- Ajouter une Vente -->
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#saleModal">Ajouter une vente</button>
+
+<!-- Modal -->
+<div class="modal fade" id="saleModal" tabindex="-1" aria-labelledby="saleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="saleModalLabel">Ajouter une vente</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+
+
+        <form id="formVente">
       <div class="mb-3">
         <label for="id" class="form-label">Article</label>
         <select class="form-select" id="produitSelect">
@@ -48,14 +60,15 @@
         <input type="text" class="form-control" id="notes" name="notes" placeholder="Notes">
       </div>
       <button type="submit" class="btn btn-primary">Ajouter</button>
-    </form>
+      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </form>
+    </div>
   </div>
-  
+  </div>
+</div>
 
-  <!-- Iframe invisible pour éviter reload -->
-  <iframe name="hidden_iframe" style="display:none;"></iframe>
-
-
+<!-- Iframe invisible pour éviter reload -->
+<iframe name="hidden_iframe" style="display:none;"></iframe>
   <div id="ventes" class="mt-5">
     <h3 class="mb-4">Ventes</h3>
     <table class="table">
@@ -73,6 +86,7 @@
       </tbody>
     </table>
   </div>
+</div>
 </div>
 
 <script>

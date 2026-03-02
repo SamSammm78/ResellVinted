@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" 
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <title>Calculatrice</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h4 class="text-center">ResellApp</h4>
+  <a href="index.html">Dashboard</a>
+  <a href="inventory.html">Inventaire</a>
+  <a href="sale.html">Ventes</a>
+  <a href="calculator.html">Calculatrice</a>
+</div>
+
+
+<div class="content">
+<div class="content container mt-5">
+
+<iframe name="hidden_iframe" style="display:none;"></iframe>
+    
+<h3 class="mb-4">Calculatrice de bénéfice</h3>
+<!-- Formulaire de calcul -->
+<div class="mb-3">
+    <label for="prixAchat" class="form-label">Prix d'achat (€)</label>
+    <input type="number" class="form-control mb-2" id="prixAchat" placeholder="Entrez le prix d'achat">
+    <label for="prixVente" class="form-label">Prix de vente (€)</label>
+    <input type="number" class="form-control mb-2" id="prixVente" placeholder="Entrez le prix de vente">
+    <label for="quantite" class="form-label">Quantité</label>
+    <input type="number" class="form-control mb-2" id="quantite" placeholder="Entrez la quantité vendue">
+    <button id="calculerBtn" class="btn btn-primary mt-3">Calculer le bénéfice</button>
+</div>
+
+<div id="resultats" class="mt-4">
+    <!-- Les résultats seront affichés ici -->
+</div>
+</div>
+
+<script>
+document.getElementById('calculerBtn').addEventListener('click', function() {
+    const prixAchat = parseFloat(document.getElementById('prixAchat').value);
+    const prixVente = parseFloat(document.getElementById('prixVente').value);
+    const quantite = parseInt(document.getElementById('quantite').value);
+
+    if (isNaN(prixAchat) || isNaN(prixVente) || isNaN(quantite)) {
+        alert('Veuillez entrer des valeurs valides pour tous les champs.');
+        return;
+    }
+
+    const coutTotal = prixAchat * quantite;
+    const c_a = prixVente * quantite;
+    const benefice = (prixVente - prixAchat) * quantite;
+    const coefMultiplicateur = prixVente/prixAchat;
+
+    const resultatsDiv = document.getElementById('resultats');
+    resultatsDiv.innerHTML = `
+        <p>Coût total: <strong>${coutTotal.toFixed(2)} €</strong></p>
+        <p>Chiffre d'affaires: <strong>${c_a.toFixed(2)} €</strong></p>
+        <p>Bénéfice total: <strong>${benefice.toFixed(2)} €</strong></p>
+        <p>Coefficient multiplicateur: <strong>${coefMultiplicateur.toFixed(2)}</strong></p>
+    `;
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" 
+  integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>

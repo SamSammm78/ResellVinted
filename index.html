@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" 
     integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  <title>Gestion Inventaire</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <title>Dashboard</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,64 +14,161 @@
 <!-- Sidebar -->
 <div class="sidebar">
   <h4 class="text-center">ResellApp</h4>
-  <a href="dashboard.html">Dashboard</a>
-  <a href="addproduct.html">Ajouter produit</a>
-  <a href="index.html">Inventaire</a>
+  <a href="index.html">Dashboard</a>
+  <a href="inventory.html">Inventaire</a>
   <a href="sale.html">Ventes</a>
+  <a href="calculator.html">Calculatrice</a>
 </div>
-
 
 <div class="content">
 <div class="content container mt-5">
 
-  <iframe name="hidden_iframe" style="display:none;"></iframe>
+<!-- Iframe invisible pour éviter reload -->
+<iframe name="hidden_iframe" style="display:none;"></iframe>
 
-  <!-- Inventaire -->
-  <div id="inventaire" class="mt-5">
-    <h3 class="mb-4">Inventaire</h3>
-    <table class="table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Nom</th>
-          <th>Type</th>
-          <th>Prix</th>
-          <th>Stock</th>
-          <th>Notes</th>
-        </tr>
-      </thead>
-      <tbody id="inventaireBody">
-        <!-- Les produits seront ajoutés ici -->
-      </tbody>
-    </table>
+
+<h2 class="mb-4">Dashboard</h2>
+
+<div class="row g-4">
+
+<!-- C A -->
+<div class="col-md-3">
+  <div class="card text-center p-3">
+    <h6>CA Total</h6>
+    <h4 id="CaTotal">0€</h4>
   </div>
+</div>
+
+<!-- Bénéfice Total -->
+<div class="col-md-3">
+  <div class="card text-center p-3">
+    <h6>Bénéfice Total</h6>
+    <h4 id="BeneficeTotal">0€</h4>
+  </div>
+</div>
+
+<!-- Nombre de Ventes -->
+<div class="col-md-3">
+  <div class="card text-center p-3">
+    <h6>Nombre de Ventes</h6>
+    <h4 id="NombreVentes">0</h4>
+  </div>
+</div>
+
+<!-- Stock -->
+<div class="col-md-3">
+  <div class="card text-center p-3">
+    <h6>Stock Total</h6>
+    <h4 id="StockTotal">0</h4>
+  </div>
+</div>
+
+</div>
+
+ <!-- Graphique -->
+  <div class="card mt-5 p-4">
+    <h5 class="mb-4">Chiffre d'Affaires par jour</h5>
+    <canvas id="caChart"></canvas>
+  </div>
+
+
 </div>
 </div>
 
 <script>
-  const URL = 'https://script.google.com/macros/s/AKfycbwWqjPByZfjGmgop9hLC6bU-8r4vetQ-bEVne3v2TbxG8ufMHXlGbuHh-jRy1RJllQe/exec';
 
-  // Récupérer les produits et les afficher dans le tableau
-  const table = document.getElementById('inventaireBody');
-  const getParams = new URLSearchParams({ action: "get" });
 
-  fetch(URL+ "?" + getParams.toString())
-    .then(response => response.json())
-    .then(data => {
-      data.forEach(produit => {
-        const row = document.createElement('tr');
-        row.innerHTML = `
-          <td>${produit["ID de l'article"]}</td>
-          <td>${produit["Nom de l'article"]}</td>
-          <td>${produit["Type"]}</td>
-          <td>${produit["Prix"]}</td>
-          <td>${produit["Stock"]}</td>
-          <td>${produit["Notes"]}</td>
-        `;
-        table.appendChild(row);
-      });
-    })
-    .catch(error => console.error('Erreur:', error));
+const URL = 'https://script.google.com/macros/s/AKfycbwWqjPByZfjGmgop9hLC6bU-8r4vetQ-bEVne3v2TbxG8ufMHXlGbuHh-jRy1RJllQe/exec';
+
+// Récupérer les ventes, calculer le chiffre d'affaires total, le nombre de ventes et le benefice total
+fetch(URL + "?action=getvente")
+  .then(response => response.json())
+  .then(ventes => {
+    genererGraphique(ventes);
+    let chiffreAffaires = 0;
+    let nombreVentes = 0;
+    ventes.forEach(vente => {
+      const quantite = parseFloat(vente.quantite) || 0;
+      const prixVente = parseFloat(vente.prixVente) || 0;
+      chiffreAffaires += prixVente * quantite;
+      nombreVentes += quantite;
+    });
+    document.getElementById('CaTotal').textContent = chiffreAffaires.toFixed(2) + "€";
+    document.getElementById('NombreVentes').textContent = nombreVentes;
+
+    // Récuperer les ventes et les produits pour calculer le bénéfice total
+    fetch(URL + "?action=get")
+      .then(response => response.json())
+      .then(produits => {
+        let stockTotal = 0;
+        let beneficeTotal = 0;
+        //calcul du stock total
+        produits.forEach(produit => {
+          const stock = parseFloat(produit.Stock) || 0;
+          stockTotal += stock;
+        })
+        document.getElementById('StockTotal').textContent = stockTotal;
+        
+        ventes.forEach(vente => {
+          const quantite = parseFloat(vente.quantite) || 0;
+          const prixVente = parseFloat(vente.prixVente) || 0;
+          const produit = produits.find(p => 
+            p["ID de l'article"] === vente["produit id"]
+          );
+          if (produit) {
+            const prixAchat = parseFloat(produit["Prix"]) || 0;
+            const benefice = (prixVente - prixAchat) * quantite;
+            beneficeTotal += benefice;
+          }
+        });
+        document.getElementById('BeneficeTotal').textContent = beneficeTotal.toFixed(2) + "€";
+      })
+      .catch(error => console.error("Erreur :", error));
+  })
+  .catch(error => console.error("Erreur :", error));
+
+function genererGraphique(ventes) {
+
+  const caParJour = {};
+
+  ventes.forEach(vente => {
+    const date = new Date(vente.date).toLocaleDateString("fr-FR");
+    const ca = parseFloat(vente.prixVente) * parseFloat(vente.quantite);
+
+    if (!caParJour[date]) {
+      caParJour[date] = 0;
+    }
+
+    caParJour[date] += ca;
+  });
+
+  const labels = Object.keys(caParJour);
+  const data = Object.values(caParJour);
+
+  const ctx = document.getElementById("caChart").getContext("2d");
+
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Chiffre d'Affaires (€)",
+        data: data,
+        borderWidth: 2,
+        tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          display: true
+        }
+      }
+    }
+  });
+}
+
 
 </script>
 
