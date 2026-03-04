@@ -17,6 +17,7 @@
   <a href="index.html">Dashboard</a>
   <a href="inventory.html">Inventaire</a>
   <a href="sale.html">Ventes</a>
+  <a href="expenses.html">Dépenses</a>
   <a href="calculator.html">Calculatrice</a>
 </div>
 
@@ -60,6 +61,14 @@
   <div class="card text-center p-3">
     <h6>Stock Total</h6>
     <h4 id="StockTotal">0</h4>
+  </div>
+</div>
+
+<!-- Montant dépensés -->
+<div class="col-md-3">
+  <div class="card text-center p-3">
+    <h6>Montant dépensés</h6>
+    <h4 id="MontantDepenses">0€</h4>
   </div>
 </div>
 
@@ -126,6 +135,18 @@ fetch(URL + "?action=getvente")
       .catch(error => console.error("Erreur :", error));
   })
   .catch(error => console.error("Erreur :", error));
+
+  fetch(URL + "?action=getdepense")
+    .then(response => response.json())
+    .then(depenses => {
+      let montantDepenses = 0;
+      depenses.forEach(depense => {
+        montantDepenses += depense.montant
+      })
+      console.log(montantDepenses)
+      document.getElementById('MontantDepenses').textContent = montantDepenses.toFixed(2) + "€"
+    })
+    .catch(error => console.error("Erreur :", error));
 
 function genererGraphique(ventes) {
 

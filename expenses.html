@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" 
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <title>Ventes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h4 class="text-center">ResellApp</h4>
+  <a href="index.html">Dashboard</a>
+  <a href="inventory.html">Inventaire</a>
+  <a href="sale.html">Ventes</a>
+  <a href="expenses.html">Dépenses</a>
+  <a href="calculator.html">Calculatrice</a>
+</div>
+
+<div class="content">
+<div class="content container mt-5">
+
+<!-- Ajouter une Vente -->
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#expensesModal">Ajouter une dépense</button>
+
+<!-- Modal -->
+<div class="modal fade" id="expensesModal" tabindex="-1" aria-labelledby="expensesModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="expensesModalLabel">Ajouter une dépense</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formDepense">
+          <div class="mb-3">
+            <label for="nom" class="form-label">Nom</label>
+            <input type="text" class="form-control" id="nom" name="nom" placeholder="Nom" required>
+          </div>
+          <div class="mb-3">
+            <label for="type" class="form-label">Type</label>
+            <input type="text" class="form-control" id="type" name="type" placeholder="Type" required>
+          </div>
+          <div class="mb-3">
+            <label for="montant" class="form-label">Montant</label>
+            <input type="number" class="form-control" id="montant" name="montant" placeholder="Montant" step="0.01" required>
+          </div>
+          <div class="mb-3">
+            <label for="date" class="form-label">Date de dépense</label>
+            <input type="date" class="form-control" id="date" name="date" required>
+          </div>
+          <div class="mb-3">
+            <label for="notes" class="form-label">Notes</label>
+            <input type="text" class="form-control" id="notes" name="notes" placeholder="Notes">
+          </div>
+          <button type="submit" class="btn btn-primary">Ajouter</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </form>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- Iframe invisible pour éviter reload -->
+<iframe name="hidden_iframe" style="display:none;"></iframe>
+  <div id="depenses" class="mt-5">
+    <h3 class="mb-4">Dépenses</h3>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Type</th>
+          <th>Montant</th>
+          <th>Date</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="depensesBody">
+        <!-- Les produits seront ajoutés ici -->
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<script>
+const URL = 'https://script.google.com/macros/s/AKfycbwWqjPByZfjGmgop9hLC6bU-8r4vetQ-bEVne3v2TbxG8ufMHXlGbuHh-jRy1RJllQe/exec'
+
+const formDepense = document.getElementById('formDepense');
+
+formDepense.addEventListener('submit', function(event){
+  event.preventDefault();
+  const data = new URLSearchParams({
+    action: "expense",
+    nom: document.getElementById('nom').value,
+    type: document.getElementById('type').value,
+    montant: document.getElementById('montant').value,
+    date: document.getElementById('date').value,
+    notes: document.getElementById('notes').value
+  })
+  console.log(data)
+
+  fetch(URL + "?" + data.toString())
+    .then(response => response.text())
+    .then(data => {
+      alert("Dépense ajouté !")
+      formDepense.reset();
+    })
+    .catch(error => {
+      alert("Erreur !")
+      console.error("Erreur: ", error)
+    })
+})
+
+    //charger les dépenses
+    fetch(URL + "?action=getdepense")
+      .then(response => response.json())
+      .then(depenses => {
+        console.log("Dépenses récupérées :", depenses);
+        const depenseTable = document.getElementById("depensesBody");
+        depenses.forEach(depense => {
+        const date = new Date(depense["date"]);
+
+        const dateSimple = date.toLocaleDateString("fr-FR");
+
+        console.log(dateSimple); 
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${depense["nom"]}</td>
+            <td>${depense["type"]}</td>
+            <td>${depense["montant"]}</td>
+            <td>${dateSimple}</td>
+            <td>${depense["notes"]}</td>
+          `;
+          depenseTable.appendChild(row);
+        });
+      })
+      .catch(error => {
+        console.error("Erreur lors de la récupération des dépenses:", error);
+      });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" 
+  integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>
